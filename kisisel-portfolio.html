@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<!-- 
+  DOCTYPE TANIMI:
+  Tarayıcıya "bu dosya HTML5 standardında yazılmıştır" diyoruz.
+  Bu satır olmadan tarayıcı sayfayı eski modda (quirks mode) açabilir,
+  bu da beklenmedik görünüm hatalarına yol açar.
+-->
+
+<html lang="tr">
+<!-- 
+  <html>: Tüm sayfanın kök (root) etiketidir. Diğer tüm etiketler bunun içinde yer alır.
+  lang="tr" → Ekran okuyucular, arama motorları ve çeviri araçları için dili belirtir.
+  Türkçe karakter desteği ve SEO (arama motoru optimizasyonu) için önemlidir.
+-->
+
+<head>
+    <!-- 
+    <head>: Sayfanın "arka planda" çalışan bilgilerini barındırır.
+    Kullanıcı bu alanı görmez, ama tarayıcı ve arama motorları okur.
+    İçinde: karakter seti, görünüm ayarı, sayfa başlığı ve stiller bulunur.
+  -->
+
+    <meta charset="UTF-8">
+    <!-- 
+    <meta>: Sayfayla ilgili ek bilgi (metadata) tanımlar, kapanış etiketi yoktur.
+    charset="UTF-8" → Türkçe karakterlerin (ş, ğ, ü, ç, ö, ı) doğru görünmesi için zorunludur.
+    UTF-8 dünyanın en yaygın karakter kodlamasıdır.
+  -->
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 
+    viewport meta etiketi → Sayfanın mobil cihazlarda doğru ölçeklenmesini sağlar.
+    width=device-width  → Sayfa genişliği ekran genişliğine eşitlenir.
+    initial-scale=1.0   → Sayfa ilk açıldığında yakınlaştırma/uzaklaştırma yapılmaz.
+    Bu satır olmadan mobil cihazlarda sayfa çok küçük görünür.
+  -->
+
+    <meta name="description" content="Kişisel portföy sayfası - Hikayeler, yetenekler ve iletişim">
+    <!-- 
+    description → Google arama sonuçlarında sayfa başlığının altında görünen açıklama metnidir.
+    SEO (arama motoru optimizasyonu) açısından önemlidir.
+    160 karakteri geçmemesi önerilir.
+  -->
+
+    <title>Portföyüm</title>
+    <!-- 
+    <title>: Tarayıcı sekmesinde ve yer imlerinde görünen başlık.
+    Arama sonuçlarında da büyük rol oynar (SEO).
+  -->
+
+    <style>
+        /* 
+      <style>: CSS kodlarını HTML dosyasının içine yazmamızı sağlar.
+      Bu yönteme "internal CSS" (iç stil) denir.
+      Büyük projelerde CSS ayrı bir .css dosyasına taşınır (external CSS).
+    */
+
+        /* 
+      CSS RESET: Tarayıcıların kendi varsayılan margin/padding değerlerini sıfırlar.
+      * → Sayfadaki TÜM elemanlara uygulanır (evrensel seçici).
+      box-sizing: border-box → Padding ve border, elementin toplam genişliğine dahil edilir.
+      Bu sayede boyut hesapları daha öngörülebilir olur.
+    */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 
+      :root → CSS değişkenlerini (custom properties) tanımladığımız özel seçici.
+      --degisken-adi: değer; şeklinde yazılır, var(--degisken-adi) ile kullanılır.
+      Renk paletini tek yerden yönetmemizi sağlar; renk değiştirmek istersen sadece buraya bakman yeterli.
+    */
+        :root {
+            --bg: #0f0f13;
+            /* Sayfa arka plan rengi */
+            --surface: #17171f;
+            /* Kart/panel arka plan rengi */
+            --border: #2a2a38;
+            /* Kenar çizgisi rengi */
+            --accent: #7c6fff;
+            /* Ana vurgu rengi (mor) */
+            --accent2: #ff6f91;
+            /* İkincil vurgu rengi (pembe) */
+            --text: #e8e8f0;
+            /* Ana metin rengi */
+            --muted: #7a7a95;
+            /* Soluk/ikincil metin rengi */
+            --nav-h: 64px;
+            /* Navbar yüksekliği */
+        }
+
+        /* scroll-behavior: smooth → Sayfa içi linklere tıklandığında (href="#section")
+       anında atlamak yerine yumuşak kaydırma animasyonu yapar. */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* 
+      body: Sayfanın görünen tüm içeriğini saran ana eleman.
+      font-family → Yazı tipi sıralaması; ilk bulunan yüklü font kullanılır.
+      system-ui   → İşletim sisteminin varsayılan fontu (Windows'ta Segoe UI, Mac'te SF Pro).
+    */
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            /* Satır yüksekliği: okunabilirliği artırır */
+        }
+
+        /* ==============================================
+       NAVBAR STİLLERİ
+       position: fixed → Sayfayı kaydırsan bile
+       navbar ekranın en üstünde sabit kalır.
+    =============================================== */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--nav-h);
+            background: rgba(15, 15, 19, 0.85);
+            /* 0.85 → %85 opak, hafif şeffaf */
+            backdrop-filter: blur(12px);
+            /* Arkasındaki içeriği bulanıklaştırır (cam efekti) */
+            border-bottom: 1px solid var(--border);
+            z-index: 1000;
+            /* Diğer tüm elemanların üstünde görünmesini sağlar */
+            display: flex;
+            align-items: center;
+            padding: 0 2rem;
+            justify-content: space-between;
+        }
+
+        /* Logo: <a> etiketi kullanıldı çünkü tıklanabilir ve sayfa başına götürür */
+        .nav-logo {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--accent);
+            text-decoration: none;
+            /* Altı çizgiyi kaldırır */
+            letter-spacing: 0.5px;
+        }
+
+        /* 
+      <ul> (unordered list): Navbar linkleri için endüstri standardı kullanımdır.
+      Ekran okuyucular <ul> içindeki linkleri "navigasyon listesi" olarak tanır.
+      list-style: none → Madde işaretlerini (•) kaldırır.
+    */
+        .nav-links {
+            list-style: none;
+            display: flex;
+            gap: 0.25rem;
+            align-items: center;
+        }
+
+        /* <li> (list item): Her bir navbar öğesi */
+        .nav-links li {
+            position: relative;
+            /* Dropdown menünün konumlandırma referansı */
+        }
+
+        /* 
+      <a> (anchor): Bağlantı etiketi.
+      href="#section-id" → Aynı sayfada o id'ye kaydırır (sayfa içi navigasyon).
+      href="https://..." → Başka sayfaya gider.
+      href="mailto:..." → E-posta uygulamasını açar.
+    */
+        .nav-links a {
+            text-decoration: none;
+            color: var(--muted);
+            font-size: 0.9rem;
+            padding: 0.5rem 0.85rem;
+            border-radius: 6px;
+            transition: color 0.2s, background 0.2s;
+            /* Hover geçiş animasyonu */
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            white-space: nowrap;
+            /* Metnin alt satıra geçmesini engeller */
+        }
+
+        .nav-links a:hover {
+            color: var(--text);
+            background: rgba(124, 111, 255, 0.1);
+        }
+
+        /* 
+      DROPDOWN MENÜ: JavaScript kullanmadan saf CSS ile yapıldı.
+      .dropdown:hover .dropdown-menu → fareyle üzerine gelince görünür.
+      display: none → varsayılan olarak gizlidir.
+    */
+        .dropdown {
+            position: relative;
+        }
+
+        .dropdown-menu {
+            display: none;
+            /* Normalde gizli */
+            position: absolute;
+            /* Normal akıştan çıkar, üste bindirilir */
+            top: calc(100% + 8px);
+            /* Navbar linkinin hemen altında konumlanır */
+            left: 0;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            min-width: 180px;
+            padding: 0.5rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Hover olunca dropdown görünür */
+        .dropdown:hover .dropdown-menu {
+            display: block;
+        }
+
+        .dropdown-menu a {
+            display: flex !important;
+            padding: 0.5rem 0.75rem !important;
+            border-radius: 6px;
+            font-size: 0.87rem !important;
+        }
+
+        .dropdown-menu a:hover {
+            background: rgba(124, 111, 255, 0.12);
+        }
+
+        /* Ok işareti (▼) için küçük span */
+        .chevron {
+            font-size: 0.65rem;
+            opacity: 0.6;
+        }
+
+        /* ==============================================
+       MAIN VE SECTION STİLLERİ
+       <main> → Sayfanın birincil içerik alanı (semantik HTML5).
+       padding-top → Fixed navbar'ın içeriğin üstüne binmesini önler.
+    =============================================== */
+        main {
+            padding-top: var(--nav-h);
+        }
+
+        /* 
+      <section>: Tematik bir içerik bölümü.
+      Her section'ın bir başlığı olmalıdır (h2, h3...).
+      max-width + margin:auto → İçeriği ortalar ve çok geniş ekranlarda taşmayı önler.
+    */
+        section {
+            padding: 6rem 2rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* ==============================================
+       HERO (GİRİŞ) SECTION
+       Landing page'in ilk ve en önemli bölümü.
+       min-height: 100vh → Ekranın tamamını kaplar.
+    =============================================== */
+        #hero {
+            min-height: calc(100vh - var(--nav-h));
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding-top: 4rem;
+        }
+
+        /* Küçük üst etiket: "HOŞ GELDİNİZ" gibi */
+        .hero-tag {
+            display: inline-block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--accent);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 1.25rem;
+        }
+
+        /* 
+      <h1>: Sayfanın EN önemli başlığı.
+      SEO kuralı: Bir sayfada yalnızca 1 tane <h1> olmalı.
+      clamp(min, tercih, max) → Ekran boyutuna göre otomatik ölçeklenen font.
+    */
+        h1 {
+            font-size: clamp(2.4rem, 5vw, 4rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            letter-spacing: -1px;
+        }
+
+        /* Degrade (gradient) renk efekti için CSS triki */
+        .gradient-text {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* 
+      <p>: Paragraf etiketi. Metin bloklarının standart etiketi.
+      Blok seviyeli elemandır: her zaman yeni satırdan başlar.
+    */
+        .hero-desc {
+            font-size: 1.1rem;
+            color: var(--muted);
+            max-width: 560px;
+            margin-bottom: 2.5rem;
+            line-height: 1.75;
+        }
+
+        /* Yan yana iki buton */
+        .hero-btns {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            /* Dar ekranlarda alt alta geçer */
+        }
+
+        /* Dolu (filled) buton stili */
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.75rem;
+            background: var(--accent);
+            color: #fff;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: opacity 0.2s, transform 0.2s;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.85;
+            transform: translateY(-1px);
+        }
+
+        /* Çerçeveli (outlined) buton stili */
+        .btn-ghost {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.75rem;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: border-color 0.2s, color 0.2s;
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* ==============================================
+       BÖLÜM BAŞLIKLARI
+       h2 → Her section'ın ana başlığı.
+       section-label → h2'nin üstündeki küçük etiket.
+    =============================================== */
+        h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Küçük büyük harfli üst etiket: "HAKKIMDA", "TEKNİK" gibi */
+        .section-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--accent);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Başlık altındaki renkli çizgi */
+        .divider {
+            width: 40px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            border-radius: 2px;
+            margin: 1rem 0 2.5rem;
+        }
+
+        /* ==============================================
+       BEN KİMİM SECTION
+    =============================================== */
+
+        /* 2 sütunlu grid: kart düzeni */
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        /* 
+      <article> etiketi: Bağımsız, kendi başına anlamlı içerik bloğu.
+      Blog yazıları, haberler, kartlar için kullanılır.
+      <div>'den farkı: semantik anlam taşır (içerik türünü belirtir).
+    */
+        .about-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        /* h3: Kart içi başlık — hiyerarşi: h1 > h2 > h3 */
+        .about-card h3 {
+            font-size: 0.85rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 1rem;
+        }
+
+        /* 
+      <ul> (unordered list): Sırasız liste.
+      Sıranın önemli OLMADIĞI durumlarda kullanılır.
+      Örnek: ilgi alanları, özellikler, malzeme listesi.
+      (Sıranın önemli olduğu yerde <ol> kullanılır — kitap listeleri gibi.)
+    */
+        .interest-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        /* <li>: Liste öğesi. <ul> veya <ol> içinde kullanılır. */
+        .interest-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        /* CSS ile her li'nin önüne → işareti ekler (gerçek HTML elementi değil) */
+        .interest-list li::before {
+            content: '→';
+            color: var(--accent2);
+            font-weight: 700;
+        }
+
+        /* ==============================================
+       HİKAYELERİM SECTION
+    =============================================== */
+
+        /* 
+      Hikaye kartı: <article> kullanıldı çünkü
+      bir yazı/hikayeyi temsil eden bağımsız içeriktir.
+    */
+        .story-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 2rem;
+            display: flex;
+            gap: 2rem;
+            align-items: flex-start;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+
+        .story-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            /* Hover'da hafifçe yukarı kalkar */
+        }
+
+        .story-icon {
+            font-size: 2.5rem;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        /* h3: Hikaye başlığı */
+        .story-card h3 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .story-card p {
+            color: var(--muted);
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+        }
+
+        /* 
+      <span>: Satır içi (inline) genel amaçlı etiket.
+      Kendi başına görsel etkisi yoktur; CSS ile stil verilir.
+      <div> blok seviyeli, <span> satır içi seviyededir.
+      Kategori etiketleri (tag/badge) için yaygın kullanım.
+    */
+        .tag {
+            display: inline-block;
+            font-size: 0.75rem;
+            background: rgba(124, 111, 255, 0.15);
+            color: var(--accent);
+            padding: 0.25rem 0.65rem;
+            border-radius: 20px;
+            font-weight: 500;
+            margin-right: 0.35rem;
+            margin-bottom: 0.35rem;
+        }
+
+        /* ==============================================
+       DİLLER SECTION
+    =============================================== */
+
+        /* 3 eşit sütunlu grid: her dil için bir kart */
+        .lang-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        /* Dil kartı: ortalanmış, dikey düzen */
+        .lang-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+            text-align: center;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+
+        .lang-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        /* Bayrak emojisi */
+        .lang-flag {
+            font-size: 2.5rem;
+        }
+
+        /* h3: Dil adı başlığı */
+        .lang-info h3 {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        /* p: Seviye açıklaması (Ana Dil, İleri Seviye...) */
+        .lang-info p {
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin-top: 0.15rem;
+        }
+
+        /* 
+      Seviye rozeti: <span> ile oluşturuldu.
+      Her seviyeye farklı renk atandı (native, advanced, intermediate).
+    */
+        .lang-badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            letter-spacing: 0.5px;
+        }
+
+        .lang-badge.native {
+            background: rgba(124, 111, 255, 0.15);
+            color: var(--accent);
+        }
+
+        .lang-badge.advanced {
+            background: rgba(80, 200, 120, 0.15);
+            color: #50c878;
+        }
+
+        .lang-badge.intermediate {
+            background: rgba(255, 111, 145, 0.15);
+            color: var(--accent2);
+        }
+
+        /* ==============================================
+       KİTAPLAR SECTION
+    =============================================== */
+
+        /* Yazar bloğu: her yazar için ana kart */
+        .book-author-block {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.75rem 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Yazar başlık satırı: ikon + isim + seri adı */
+        .author-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+            /* Alt ayırıcı çizgi */
+        }
+
+        .book-icon {
+            font-size: 2rem;
+        }
+
+        /* h3: Yazar adı başlığı */
+        .author-header h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.15rem;
+        }
+
+        /* p: Seri genel adı */
+        .series-name {
+            font-size: 0.82rem;
+            color: var(--accent);
+        }
+
+        /* Her seri için ayrı grup */
+        .series-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .series-group:last-child {
+            margin-bottom: 0;
+        }
+
+        /* h4: Dördüncü seviye başlık — seri adı */
+        .series-group h4 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 0.6rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* 
+      <ol> (ordered list): SIRALANMIŞ liste.
+      Numaralar otomatik oluşturulur.
+      Kitap serileri, adım adım talimatlar, sıralı içerikler için idealdir.
+      <ul>'den farkı: sıra önemlidir ve numaralandırılır.
+    */
+        .book-list {
+            list-style: decimal;
+            /* 1, 2, 3... şeklinde numaralandırma */
+            padding-left: 1.5rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 0.3rem 1.5rem;
+        }
+
+        /* Her kitap satırı */
+        .book-list li {
+            color: var(--muted);
+            font-size: 0.88rem;
+            padding: 0.2rem 0;
+        }
+
+        /* 
+      <span class="book-note">: Parantez içi ek bilgi.
+      "(prequel)", "(kısa hikayeler)" gibi notlar için.
+      Satır içi etiket olduğundan metnin akışını bozmaz.
+    */
+        .book-note {
+            font-size: 0.78rem;
+            color: var(--accent2);
+            opacity: 0.8;
+        }
+
+        /* ==============================================
+       YETENEKLER SECTION
+    =============================================== */
+
+        /* 2 sütunlu grid: her yetenek için bir kart */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        /* Yetenek kartı: yatay düzen (ikon + bilgi) */
+        .skill-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.25rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .skill-item:hover {
+            border-color: var(--accent);
+        }
+
+        .skill-icon {
+            font-size: 1.8rem;
+        }
+
+        /* 
+      <strong>: Önemli, kalın metin.
+      <b> etiketinden farkı: semantik önem taşır (ekran okuyucular vurgular).
+      display: block → Alt satıra geçer, yetenek adını üste alır.
+    */
+        .skill-info strong {
+            display: block;
+            font-size: 0.95rem;
+            margin-bottom: 0.2rem;
+        }
+
+        /* <span>: Yetenek açıklaması için satır içi metin */
+        .skill-info span {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        /* ==============================================
+       FOOTER STİLLERİ
+       <footer>: Semantik HTML5 etiketi.
+       Sayfanın alt bilgi alanı: iletişim, telif, linkler.
+    =============================================== */
+        footer {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            padding: 4rem 2rem 2rem;
+        }
+
+        /* Footer içeriğini ortalar ve max genişlik sınırı koyar */
+        .footer-inner {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Üst kısım: Marka (sol) + İletişim Formu (sağ) */
+        .footer-top {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-brand p {
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            max-width: 280px;
+        }
+
+        /* h4: Dördüncü seviye başlık — "BANA ULAŞIN" */
+        .footer-contact h4 {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+
+        /* 
+      <form>: Kullanıcıdan veri toplamak için kullanılan etiket.
+      action="" → verinin gönderileceği URL (sunucu adresi).
+      method="" → GET (URL'e ekler) veya POST (gizli gönderir).
+      Bu örnekte sadece görsel amaçlı, gerçek gönderim yok.
+    */
+        .contact-form {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        /* Ad ve Soyad yan yana: 2 sütunlu grid */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        /* 
+      <input>: Tek satırlık metin giriş alanı. Kapanış etiketi yoktur.
+      type="text"  → Serbest metin girişi (Ad, Soyad).
+      type="email" → E-posta formatını otomatik doğrular (@ zorunlu).
+      type="password" → Girilen karakterleri gizler.
+      placeholder  → Alan boşken gösterilen ipucu metin.
+      name         → Formun sunucuya gönderildiğinde kullanılan alan adı.
+    */
+        .contact-form input {
+            width: 100%;
+            padding: 0.65rem 0.9rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 0.88rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        /* :focus → Kullanıcı input'a tıkladığında uygulanan stil */
+        .contact-form input:focus {
+            border-color: var(--accent);
+        }
+
+        /* 
+      <button>: Tıklanabilir düğme.
+      type="submit" → Formu gönderir.
+      type="button" → Sadece JS olayı tetikler, formu göndermez.
+      type="reset"  → Formu sıfırlar.
+    */
+        .btn-send {
+            padding: 0.65rem 1.5rem;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            /* Fare üzerine gelince el imleci */
+            align-self: flex-start;
+            transition: opacity 0.2s;
+        }
+
+        .btn-send:hover {
+            opacity: 0.85;
+        }
+
+        /* Footer alt çizgi: telif + e-posta */
+        .footer-bottom {
+            border-top: 1px solid var(--border);
+            padding-top: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        /* 
+      <small>: Küçük punto metni.
+      Telif hakkı, yasal notlar, açıklamalar için semantik etiket.
+      Görsel olarak küçük metin demek değil; anlam olarak "küçük/ikincil bilgi" demektir.
+    */
+        .footer-bottom small {
+            color: var(--muted);
+            font-size: 0.82rem;
+        }
+
+        /* 
+      <address>: İletişim bilgisi için HTML5 semantik etiketi.
+      E-posta, telefon, fiziksel adres gibi iletişim verilerini sarar.
+      Tarayıcılar ve arama motorları bu etiketi iletişim bilgisi olarak tanır.
+      font-style: normal → Varsayılan olarak italik gelir, bunu iptal ediyoruz.
+    */
+        address {
+            font-style: normal;
+            color: var(--muted);
+            font-size: 0.82rem;
+        }
+
+        /* <a href="mailto:"> → Tıklandığında e-posta uygulamasını açar */
+        address a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        address a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ============================================
+       <nav>: Navigasyon (gezinme) bağlantıları için semantik etiket.
+       position: fixed olduğundan sayfa kaydırılsa da yerinde kalır.
+  ============================================= -->
+    <nav>
+
+        <!-- Logo: href="#" → sayfanın en üstüne döner -->
+        <a href="#" class="nav-logo">{'dev'}</a>
+
+        <!-- 
+      <ul>: Navbar linkleri için endüstri standardı yapı.
+      Ekran okuyucular bunu "navigasyon listesi" olarak tanımlar.
+    -->
+        <ul class="nav-links">
+
+            <!-- 
+        Dropdown menü: CSS hover ile çalışır, JavaScript gerektirmez.
+        .dropdown:hover → .dropdown-menu görünür hale gelir.
+      -->
+            <li class="dropdown">
+                <!-- href="#hikayeler" → id="hikayeler" olan section'a kaydırır -->
+                <a href="#hikayeler">
+                    📖 Hikayelerim <span class="chevron">▼</span>
+                </a>
+                <div class="dropdown-menu">
+                    <a href="#hikayeler">🌆 Kıyametin Şehirleri</a>
+                </div>
+            </li>
+
+            <!-- Tek link: href="#kimim" → Ben Kimim section'ına kaydırır -->
+            <li><a href="#kimim">👤 Ben Kimim</a></li>
+
+            <!-- İlgi Alanları dropdown -->
+            <li class="dropdown">
+                <a href="#kimim">
+                    🎯 İlgi Alanları <span class="chevron">▼</span>
+                </a>
+                <div class="dropdown-menu">
+                    <a href="#kimim">🎾 Tenis Oynamak</a>
+                    <a href="#kimim">🎬 Film & Dizi</a>
+                    <a href="#kimim">📚 Kitap Okumak</a>
+                    <a href="#kimim">✈️ Yurt Dışı Seyahati</a>
+                </div>
+            </li>
+
+            <!-- Dillerim linki -->
+            <li><a href="#diller">🌍 Dillerim</a></li>
+
+            <!-- Kitaplarım linki -->
+            <li><a href="#kitaplar">📚 Kitaplarım</a></li>
+
+            <!-- Yeteneklerim dropdown -->
+            <li class="dropdown">
+                <a href="#yetenekler">
+                    ⚡ Yeteneklerim <span class="chevron">▼</span>
+                </a>
+                <div class="dropdown-menu">
+                    <a href="#yetenekler">🌐 HTML</a>
+                    <a href="#yetenekler">🐍 Python</a>
+                    <a href="#yetenekler">⚙️ C#</a>
+                    <a href="#yetenekler">🐙 GitHub</a>
+                </div>
+            </li>
+
+        </ul>
+    </nav>
+
+    <!-- ============================================
+       <main>: Sayfanın birincil içerik alanı.
+       Semantik HTML5 etiketi: ekran okuyucular
+       "ana içerik buradan başlıyor" diye yorumlar.
+       Bir sayfada yalnızca 1 tane <main> olmalıdır.
+  ============================================= -->
+    <main>
+
+        <!-- ---- HERO SECTION ----
+         id="hero" → href="#hero" ile bu noktaya atlanabilir.
+         Landing page'in ilk izlenimi; dikkat çekici olmalı.
+    -->
+        <section id="hero">
+
+            <!-- Küçük üst etiket: <span> ile satır içi stil verildi -->
+            <span class="hero-tag">✦ Hoş Geldiniz</span>
+
+            <!-- 
+        <h1>: Sayfadaki TEK ana başlık.
+        Arama motorları bu başlığa en yüksek önemi verir (SEO).
+        İçeriğin ne hakkında olduğunu özetlemelidir.
+      -->
+            <h1>
+                Kod Yazan,<br>
+                <!-- <br>: Satır sonu (line break). Zorunlu olmadıkça kullanmaktan kaçınılır. -->
+                <span class="gradient-text">Hikayeler Anlatan</span><br>
+                Bir Geliştirici.
+            </h1>
+
+            <!-- <p>: Açıklama paragrafı -->
+            <p class="hero-desc">
+                Bilgisayar mühendisliği öğrencisiyim. Kod satırları arasında hikayeler inşa ediyor,
+                teknolojiyle yaratıcılığı birleştirmeye çalışıyorum.
+            </p>
+
+            <!-- Butonlar: <a> etiketi — sayfanın farklı bölümlerine kaydırır -->
+            <div class="hero-btns">
+                <!-- href="#hikayeler" → Hikayelerim section'ına kaydırır -->
+                <a href="#hikayeler" class="btn-primary">📖 Hikayelerimi Gör</a>
+                <!-- href="#iletisim" → Footer'daki iletişim formuna kaydırır -->
+                <a href="#iletisim" class="btn-ghost">✉️ İletişime Geç</a>
+            </div>
+
+        </section>
+
+        <!-- ---- BEN KİMİM SECTION ----
+         id="kimim" → navbar "Ben Kimim" linki bu section'ı hedefler.
+    -->
+        <section id="kimim">
+            <p class="section-label">Hakkımda</p>
+
+            <!-- <h2>: İkinci seviye başlık — her section'ın başında kullanılır -->
+            <h2>Ben Kimim?</h2>
+            <div class="divider"></div>
+
+            <!-- Giriş paragrafı -->
+            <p style="color:var(--muted); margin-bottom:2rem; font-size:1.05rem;">
+                Merhaba! Bilgisayar mühendisliği öğrencisiyim. Yazılım geliştirmenin yanında
+                hayatı dolu dolu yaşamayı, yeni kültürler keşfetmeyi ve kendimi farklı sanatsal
+                alanlarda ifade etmeyi seviyorum.
+            </p>
+
+            <!-- İki kartlık grid düzeni -->
+            <div class="about-grid">
+
+                <!-- 
+          <article>: Bağımsız, kendi başına anlamlı içerik.
+          Burada "ilgi alanları" kart içeriği bağımsız bir birim olduğundan article kullandık.
+        -->
+                <article class="about-card">
+                    <!-- h3: Kart başlığı — h2'nin altında hiyerarşik olarak doğru -->
+                    <h3>🎯 İlgi Alanlarım</h3>
+
+                    <!-- 
+            <ul>: Sırasız liste — sıranın önemli olmadığı durumlarda.
+            İlgi alanlarının belirli bir sırası yok, bu yüzden ul tercih edildi.
+          -->
+                    <ul class="interest-list">
+                        <!-- <li>: Liste öğesi -->
+                        <li>🎾 Tenis oynamak</li>
+                        <li>🎬 Film ve dizi izlemek</li>
+                        <li>📚 Kitap okumak</li>
+                        <li>✈️ Başka ülke gezmek</li>
+                    </ul>
+                </article>
+
+                <article class="about-card">
+                    <h3>💬 Biraz Daha...</h3>
+                    <p style="color:var(--muted); font-size:0.93rem; line-height:1.8;">
+                        Korttta raketime vuruş yaparken aynı odaklanmayı kodda da arıyorum.
+                        Bir kitabın son sayfasını kapattığımda ya da bir dizinin finalini izlediğimde
+                        hissettiğim o tatmini yazılımda da buluyorum.
+                    </p>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- ---- HİKAYELERİM SECTION ---- -->
+        <section id="hikayeler">
+            <p class="section-label">Yazarlık</p>
+            <h2>Hikayelerim</h2>
+            <div class="divider"></div>
+
+            <!-- 
+        <article>: Bir blog yazısı / hikaye için en uygun semantik etiket.
+        RSS beslemeleri ve arama motorları bu etiketi içerik birimi olarak tanır.
+      -->
+            <article class="story-card">
+                <div class="story-icon">🌆</div>
+                <div>
+                    <h3>Kıyametin Şehirleri</h3>
+                    <p>
+                        İnsanlığın son kalelerinde geçen bir distopya hikayesi. Yıkılmış kentlerin
+                        arasında hayatta kalmaya çalışan karakterlerin, umudu ve direnci anlatan
+                        çok katmanlı bir anlatı.
+                    </p>
+                    <!-- 
+            <span>: Satır içi etiket — kategori rozeti (tag/badge) için kullanıldı.
+            display: inline-block ile yan yana dizilir.
+          -->
+                    <span class="tag">Distopya</span>
+                    <span class="tag">Bilim Kurgu</span>
+                    <span class="tag">Macera</span>
+                </div>
+            </article>
+        </section>
+
+        <!-- ---- YABANCI DİLLER SECTION ---- -->
+        <section id="diller">
+            <p class="section-label">İletişim</p>
+            <h2>Bildiğim Yabancı Diller</h2>
+            <div class="divider"></div>
+
+            <!-- 3 sütunlu grid: her dil için bir kart -->
+            <div class="lang-grid">
+
+                <!-- Her dil için article: bağımsız içerik bloğu -->
+                <article class="lang-card">
+                    <!-- Bayrak emojisi -->
+                    <span class="lang-flag">🇹🇷</span>
+                    <div class="lang-info">
+                        <!-- h3: Dil adı -->
+                        <h3>Türkçe</h3>
+                        <!-- p: Seviye açıklaması -->
+                        <p>Ana Dil</p>
+                    </div>
+                    <!-- span: Seviye rozeti (Anadil / C1 / B1) -->
+                    <span class="lang-badge native">Anadil</span>
+                </article>
+
+                <article class="lang-card">
+                    <span class="lang-flag">🇬🇧</span>
+                    <div class="lang-info">
+                        <h3>İngilizce</h3>
+                        <p>İleri Seviye</p>
+                    </div>
+                    <span class="lang-badge advanced">C1</span>
+                </article>
+
+                <article class="lang-card">
+                    <span class="lang-flag">🇪🇸</span>
+                    <div class="lang-info">
+                        <h3>İspanyolca</h3>
+                        <p>Orta Seviye</p>
+                    </div>
+                    <span class="lang-badge intermediate">B1</span>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- ---- OKUDUĞUM KİTAPLAR SECTION ---- -->
+        <section id="kitaplar">
+            <p class="section-label">Okuma Listesi</p>
+            <h2>Okuduğum Kitaplar</h2>
+            <div class="divider"></div>
+
+            <!-- ---- J.K. ROWLING ---- -->
+            <!-- article: Yazar ve kitapları bağımsız bir içerik birimi oluşturur -->
+            <article class="book-author-block">
+                <div class="author-header">
+                    <span class="book-icon">🧙</span>
+                    <div>
+                        <!-- h3: Yazar adı başlığı -->
+                        <h3>J.K. Rowling</h3>
+                        <p class="series-name">Harry Potter Serisi</p>
+                    </div>
+                </div>
+
+                <!-- 
+          <ol>: Sıralı (numaralı) liste.
+          Kitap numaraları önemli olduğundan <ul> değil <ol> kullandık.
+          Numaralar otomatik oluşturulur, elle yazmak gerekmez.
+        -->
+                <ol class="book-list">
+                    <!-- <li>: Her kitap bir liste öğesidir -->
+                    <li>Felsefe Taşı</li>
+                    <li>Sırlar Odası</li>
+                    <li>Azkaban Tutsağı</li>
+                    <li>Ateş Kadehi</li>
+                    <li>Zümrüdüanka Yoldaşlığı</li>
+                    <li>Melez Prens</li>
+                    <li>Ölüm Yadigarları</li>
+                </ol>
+            </article>
+
+            <!-- ---- RICK RIORDAN ---- -->
+            <article class="book-author-block">
+                <div class="author-header">
+                    <span class="book-icon">⚡</span>
+                    <div>
+                        <h3>Rick Riordan</h3>
+                        <p class="series-name">Percy Jackson Evreni</p>
+                    </div>
+                </div>
+
+                <!-- Her seri ayrı bir div grubu içinde -->
+                <div class="series-group">
+                    <!-- h4: Dördüncü seviye başlık — seri adı -->
+                    <h4>Percy Jackson <span class="tag">5 Kitap</span></h4>
+                    <ol class="book-list">
+                        <li>Şimşek Hırsızı</li>
+                        <li>Denizler Canavarı</li>
+                        <li>Titan'ın Laneti</li>
+                        <li>Labirentin Savaşı</li>
+                        <li>Son Olimposlular</li>
+                    </ol>
+                </div>
+
+                <div class="series-group">
+                    <h4>Olimposlular'ın Kahramanları <span class="tag">5 Kitap</span></h4>
+                    <ol class="book-list">
+                        <li>Kayıp Kahraman</li>
+                        <li>Neptün'ün Oğlu</li>
+                        <li>Athena'nın İşareti</li>
+                        <li>Pluto'nun Evi</li>
+                        <li>Kanın Kanı</li>
+                    </ol>
+                </div>
+
+                <div class="series-group">
+                    <h4>Apollo'nun Denemeleri <span class="tag">5 Kitap</span></h4>
+                    <ol class="book-list">
+                        <li>Saklı Kehanet</li>
+                        <li>Karanlık Kehanet</li>
+                        <li>Yanan Labirent</li>
+                        <li>Tiranın Mezarı</li>
+                        <li>Nero'nun Kulesi</li>
+                    </ol>
+                </div>
+
+                <div class="series-group">
+                    <h4>Magnus Chase <span class="tag">3 Kitap</span></h4>
+                    <ol class="book-list">
+                        <li>Yıldırım Kılıcı</li>
+                        <li>Çekicin Gemisi</li>
+                        <li>Ölülerin Gemisi</li>
+                    </ol>
+                </div>
+            </article>
+
+            <!-- ---- JOHN FLANAGAN ---- -->
+            <article class="book-author-block">
+                <div class="author-header">
+                    <span class="book-icon">🏹</span>
+                    <div>
+                        <h3>John Flanagan</h3>
+                        <p class="series-name">Ranger's Apprentice Evreni</p>
+                    </div>
+                </div>
+
+                <div class="series-group">
+                    <h4>Ranger's Apprentice — Tam Okuma Sırası <span class="tag">13 Kitap</span></h4>
+                    <ol class="book-list">
+                        <li>The Tournament at Gorlan <span class="book-note">(Early Years 1)</span></li>
+                        <li>The Battle of Hackham Heath <span class="book-note">(Early Years 2)</span></li>
+                        <li>The Ruins of Gorlan</li>
+                        <li>The Burning Bridge</li>
+                        <li>The Icebound Land</li>
+                        <li>The Battle for Skandia</li>
+                        <li>The Sorcerer of the North</li>
+                        <li>The Siege of Macindaw</li>
+                        <li>Erak's Ransom</li>
+                        <li>The Kings of Clonmel</li>
+                        <li>Halt's Peril</li>
+                        <li>The Emperor of Nihon-Ja</li>
+                        <li>The Lost Stories <span class="book-note">(kısa hikayeler)</span></li>
+                    </ol>
+                </div>
+
+                <div class="series-group">
+                    <h4>Brotherband Chronicles <span class="tag">8 Kitap</span></h4>
+                    <ol class="book-list">
+                        <li>The Outcasts</li>
+                        <li>The Invaders</li>
+                        <li>The Hunters</li>
+                        <li>Slaves of Socorro</li>
+                        <li>Scorpion Mountain</li>
+                        <li>The Ghostfaces</li>
+                        <li>The Caldera</li>
+                        <li>Return of the Temujai</li>
+                    </ol>
+                </div>
+
+                <div class="series-group">
+                    <h4>Royal Ranger <span class="tag">6 Kitap</span></h4>
+                    <ol class="book-list">
+                        <li>A New Beginning</li>
+                        <li>The Red Fox Clan</li>
+                        <li>Duel at Araluen</li>
+                        <li>The Missing Prince</li>
+                        <li>Escape from Falaise</li>
+                        <li>The Siege of Toscana</li>
+                    </ol>
+                </div>
+            </article>
+
+        </section>
+
+        <!-- ---- YETENEKLER SECTION ---- -->
+        <section id="yetenekler">
+            <p class="section-label">Teknik</p>
+            <h2>Yeteneklerim</h2>
+            <div class="divider"></div>
+
+            <!-- 2 sütunlu grid: her yetenek için kart -->
+            <div class="skills-grid">
+
+                <div class="skill-item">
+                    <span class="skill-icon">🌐</span>
+                    <div class="skill-info">
+                        <!-- <strong>: Semantik olarak önemli/kalın metin -->
+                        <strong>HTML</strong>
+                        <!-- <span>: Satır içi açıklama metni -->
+                        <span>Semantik Web Yapısı</span>
+                    </div>
+                </div>
+
+                <div class="skill-item">
+                    <span class="skill-icon">🐍</span>
+                    <div class="skill-info">
+                        <strong>Python</strong>
+                        <span>Scripting & Veri Analizi</span>
+                    </div>
+                </div>
+
+                <div class="skill-item">
+                    <span class="skill-icon">⚙️</span>
+                    <div class="skill-info">
+                        <strong>C#</strong>
+                        <span>Nesne Yönelimli Programlama</span>
+                    </div>
+                </div>
+
+                <div class="skill-item">
+                    <span class="skill-icon">🐙</span>
+                    <div class="skill-info">
+                        <strong>GitHub</strong>
+                        <span>Versiyon Kontrolü & İşbirliği</span>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ============================================
+       <footer>: Sayfanın alt bilgi alanı.
+       Semantik HTML5 etiketi: iletişim, telif hakkı,
+       bağlantılar ve adres bilgileri buraya girer.
+       id="iletisim" → hero'daki "İletişime Geç" butonu buraya kaydırır.
+  ============================================= -->
+    <footer id="iletisim">
+        <div class="footer-inner">
+
+            <div class="footer-top">
+
+                <!-- Sol taraf: Logo ve kısa açıklama -->
+                <div class="footer-brand">
+                    <span class="nav-logo" style="font-size:1.2rem;">{'dev'}</span>
+                    <p>Kod yazan, hikaye anlatan bir bilgisayar mühendisliği öğrencisi.</p>
+                </div>
+
+                <!-- Sağ taraf: İletişim formu -->
+                <div class="footer-contact">
+                    <!-- h4: "BANA ULAŞIN" başlığı -->
+                    <h4>📬 Bana Ulaşın</h4>
+
+                    <!-- 
+            <form>: Kullanıcıdan veri toplama formu.
+            onsubmit="return false;" → Sayfanın yenilenmesini engeller (demo amaçlı).
+            Gerçek projede action="/api/contact" method="POST" kullanılır.
+          -->
+                    <form class="contact-form" onsubmit="return false;">
+
+                        <!-- Ad ve Soyad yan yana: grid ile 2 sütun -->
+                        <div class="form-row">
+                            <!-- 
+                type="text" → Serbest metin girişi.
+                placeholder → Kullanıcıya ipucu verir, değer girilince kaybolur.
+                name → Sunucuya gönderildiğinde bu alanın anahtarı (key) olur.
+              -->
+                            <input type="text" placeholder="Adınız" name="firstname">
+                            <input type="text" placeholder="Soyadınız" name="lastname">
+                        </div>
+
+                        <!-- 
+              type="email" → Tarayıcı e-posta formatını otomatik doğrular.
+              "@" işareti içermeden gönderilemez.
+            -->
+                        <input type="email" placeholder="E-posta adresiniz" name="email">
+
+                        <!-- 
+              <button type="submit">: Formu göndermek için tıklanabilir düğme.
+              cursor: pointer → Üzerine gelinince el (☞) imleci gösterir.
+            -->
+                        <button type="submit" class="btn-send">Gönder →</button>
+
+                    </form>
+                </div>
+
+            </div>
+
+            <!-- Footer alt çizgisi: Telif + E-posta -->
+            <div class="footer-bottom">
+
+                <!-- 
+          <small>: Küçük/ikincil metin.
+          Telif hakkı, yasal uyarılar, dipnotlar için semantik etiket.
+        -->
+                <small>© 2025 — Tüm hakları saklıdır.</small>
+
+                <!-- 
+          <address>: İletişim bilgileri için HTML5 semantik etiketi.
+          Arama motorları bu etiketi kişisel/kurumsal iletişim verisi olarak tanır.
+          E-posta, telefon, sosyal medya, fiziksel adres buraya girer.
+        -->
+                <address>
+                    <!-- 
+            href="mailto:..." → Tıklandığında varsayılan e-posta uygulamasını açar
+            ve "Kime:" alanını otomatik doldurur.
+          -->
+                    <a href="mailto:xxxxxx@email.com">✉️ xxxxxx@email.com</a>
+                </address>
+
+            </div>
+
+        </div>
+    </footer>
+
+</body>
+<!-- 
+  </body> ve </html> kapatma etiketleri:
+  HTML dosyası her zaman düzgün kapatılmalıdır.
+  Tarayıcılar eksik etiketleri tolere etse de
+  bu hatalara ve beklenmedik davranışlara yol açabilir.
+-->
+
+</html>
